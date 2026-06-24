@@ -7,6 +7,7 @@ import {
   updateOrderStatusSchema,
 } from '../schemas/freight-order.schema'
 
+
 const router = Router()
 
 router.use(authMiddleware)
@@ -24,6 +25,8 @@ router.patch(
   validate(updateOrderStatusSchema),
   freightOrderController.updateStatus,
 )
+
+router.get('/:id/tracking', freightOrderController.getTrackingEvents)
 
 router.get('/:id', freightOrderController.getById)
 

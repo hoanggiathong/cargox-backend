@@ -131,6 +131,25 @@ export class FreightOrderController {
       })
     }
   }
+
+  async getTrackingEvents(req: AuthRequest, res: Response) {
+    try {
+      const orderId = getParamString(req.params.id)
+
+      const events = await freightOrderService.getTrackingEvents(orderId)
+
+      return res.json(events)
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Lấy lịch sử trạng thái thất bại',
+      })
+    }
+  }
+
 }
 
 export const freightOrderController = new FreightOrderController()

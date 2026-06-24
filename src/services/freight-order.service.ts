@@ -4,6 +4,7 @@ import type {
   CreateFreightOrderBody,
   UpdateOrderStatusBody,
 } from '../schemas/freight-order.schema'
+import { TrackingEvent } from '../models/tracking-event.model'
 
 const generateOrderCode = (): string => {
   const now = new Date()
@@ -78,6 +79,22 @@ async updateStatus(
   order.status = data.status
   await order.save()
 
+  await TrackingEvent.create({
+    orderId: order._id,
+    status: data.status,
+    note: data.note,
+    location: data.location,
+    createdBy: carrierId,
+  })
+
   return order
 }
+
+async getTrackingEvents(orderId: string) {
+  return TrackingEvent.find({ orderId })
+    .populate('createdBy', 'fullName phone role')
+    .sort({ createdAt: 1 })
+    .lean()
+}
+
 }

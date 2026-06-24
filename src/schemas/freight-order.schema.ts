@@ -39,8 +39,11 @@ export const updateOrderStatusSchema = z.object({
       'DELIVERED',
       'CANCELLED',
     ]),
+    note: z.string().optional(),
+    location: z.string().optional(),
   }),
 })
+
 
 export type UpdateOrderStatusBody =
   z.infer<typeof updateOrderStatusSchema>['body']
