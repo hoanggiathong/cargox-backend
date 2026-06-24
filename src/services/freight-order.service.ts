@@ -1,6 +1,9 @@
 import { ORDER_STATUS } from '../constants/order.constant'
 import { FreightOrder } from '../models/freight-order.model'
-import type { CreateFreightOrderBody } from '../schemas/freight-order.schema'
+import type {
+  CreateFreightOrderBody,
+  UpdateOrderStatusBody,
+} from '../schemas/freight-order.schema'
 
 const generateOrderCode = (): string => {
   const now = new Date()
@@ -40,4 +43,41 @@ export class FreightOrderService {
   async getById(id: string) {
     return FreightOrder.findById(id).lean()
   }
+
+  async getCarrierOrders(carrierId: string) {
+  return FreightOrder.find({
+    carrierId,
+  })
+    .sort({ createdAt: -1 })
+    .lean()
+}
+
+async updateStatus(
+  orderId: string,
+  carrierId: string,
+  data: UpdateOrderStatusBody,
+) {
+  const order = await FreightOrder.findById(orderId)
+
+  if (!order) {
+    throw new Error('Không tìm thấy đơn hàng')
+  }
+
+  if (!order.carrierId || order.carrierId.toString() !== carrierId) {
+    throw new Error('Bạn không có quyền cập nhật đơn này')
+  }
+
+  if (order.status === ORDER_STATUS.DELIVERED) {
+    throw new Error('Đơn hàng đã hoàn thành')
+  }
+
+  if (order.status === ORDER_STATUS.CANCELLED) {
+    throw new Error('Đơn hàng đã hủy')
+  }
+
+  order.status = data.status
+  await order.save()
+
+  return order
+}
 }

@@ -4,6 +4,11 @@ import { FreightOrderService } from '../services/freight-order.service'
 
 const freightOrderService = new FreightOrderService()
 
+const getParamString = (value: string | string[] | undefined): string => {
+  if (Array.isArray(value)) return value[0] || ''
+  return value || ''
+}
+
 export class FreightOrderController {
   async create(req: AuthRequest, res: Response) {
     try {
@@ -60,7 +65,8 @@ export class FreightOrderController {
 
   async getById(req: AuthRequest, res: Response) {
     try {
-      const order = await freightOrderService.getById(req.params.id)
+      const orderId = getParamString(req.params.id)
+      const order = await freightOrderService.getById(orderId)
 
       if (!order) {
         return res.status(404).json({
@@ -74,6 +80,54 @@ export class FreightOrderController {
       return res.status(400).json({
         success: false,
         message: error instanceof Error ? error.message : 'Lấy chi tiết đơn thất bại',
+      })
+    }
+  }
+
+  async getCarrierOrders(req: AuthRequest, res: Response) {
+    try {
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          message: 'Unauthorized',
+        })
+      }
+
+      const orders = await freightOrderService.getCarrierOrders(req.userId)
+
+      return res.json(orders)
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Lấy danh sách đơn vận chuyển thất bại',
+      })
+    }
+  }
+
+  async updateStatus(req: AuthRequest, res: Response) {
+    try {
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          message: 'Unauthorized',
+        })
+      }
+
+      const orderId = getParamString(req.params.id)
+
+      const order = await freightOrderService.updateStatus(orderId, req.userId, req.body)
+
+      return res.json(order)
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Cập nhật trạng thái thất bại',
       })
     }
   }

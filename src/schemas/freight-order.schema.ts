@@ -24,4 +24,25 @@ export const createFreightOrderSchema = z.object({
   }),
 })
 
+export const updateOrderStatusSchema = z.object({
+  params: z.object({
+    id: z.string().min(1),
+  }),
+
+  body: z.object({
+    status: z.enum([
+      'WAITING_PICKUP',
+      'PICKED_UP',
+      'IN_TRANSIT',
+      'ARRIVED_DESTINATION',
+      'OUT_FOR_DELIVERY',
+      'DELIVERED',
+      'CANCELLED',
+    ]),
+  }),
+})
+
+export type UpdateOrderStatusBody =
+  z.infer<typeof updateOrderStatusSchema>['body']
+
 export type CreateFreightOrderBody = z.infer<typeof createFreightOrderSchema>['body']
