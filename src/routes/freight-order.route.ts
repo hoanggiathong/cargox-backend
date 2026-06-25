@@ -14,6 +14,8 @@ router.use(authMiddleware)
 
 router.post('/', validate(createFreightOrderSchema), freightOrderController.create)
 
+router.get('/admin/all', freightOrderController.getAllOrders)
+
 router.get('/my', freightOrderController.getMyOrders)
 
 router.get('/carrier/my', freightOrderController.getCarrierOrders)

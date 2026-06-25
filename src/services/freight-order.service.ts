@@ -5,7 +5,11 @@ import type {
   UpdateOrderStatusBody,
 } from '../schemas/freight-order.schema'
 import { TrackingEvent } from '../models/tracking-event.model'
-import { emitToOrderRoom, emitToUserRoom } from '../sockets/socket'
+import {
+  emitToAdmins,
+  emitToOrderRoom,
+  emitToUserRoom,
+} from '../sockets/socket'
 
 const generateOrderCode = (): string => {
   const now = new Date()
@@ -101,6 +105,11 @@ async updateStatus(
     status: data.status,
   })
 
+  emitToAdmins('order_status_updated_admin', {
+    order,
+    trackingEvent,
+  })
+
   return order
 }
 
@@ -108,6 +117,14 @@ async getTrackingEvents(orderId: string) {
   return TrackingEvent.find({ orderId })
     .populate('createdBy', 'fullName phone role')
     .sort({ createdAt: 1 })
+    .lean()
+}
+
+async getAllOrders() {
+  return FreightOrder.find()
+    .populate('customerId', 'fullName phone role')
+    .populate('carrierId', 'fullName phone role')
+    .sort({ createdAt: -1 })
     .lean()
 }
 

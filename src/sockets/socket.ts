@@ -30,3 +30,12 @@ export const emitToUserRoom = (
 
   io.to(`user:${userId}`).emit(eventName, payload)
 }
+
+export const emitToAdmins = (
+  eventName: string,
+  payload: unknown,
+) => {
+  if (!io) return
+
+  io.to('admins').emit(eventName, payload)
+}

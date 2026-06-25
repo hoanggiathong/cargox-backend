@@ -5,6 +5,8 @@ import morgan from 'morgan'
 import authRoute from './routes/auth.route'
 import freightOrderRoute from './routes/freight-order.route'
 import bidRoute from './routes/bid.route'
+import chatRoute from './routes/chat.route'
+import dashboardRoute from './routes/dashboard.route'
 
 const app = express()
 
@@ -23,5 +25,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoute)
 app.use('/api/orders', freightOrderRoute)
 app.use('/api', bidRoute)
+app.use('/api', chatRoute)
+app.use('/api/dashboard', dashboardRoute)
 
 export default app

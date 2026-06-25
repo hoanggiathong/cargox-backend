@@ -150,6 +150,22 @@ export class FreightOrderController {
     }
   }
 
+  async getAllOrders(req: AuthRequest, res: Response) {
+    try {
+      const orders = await freightOrderService.getAllOrders()
+
+      return res.json(orders)
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Lấy tất cả đơn hàng thất bại',
+      })
+    }
+  }
+
 }
 
 export const freightOrderController = new FreightOrderController()
