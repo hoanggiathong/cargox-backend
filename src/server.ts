@@ -35,6 +35,11 @@ const bootstrap = async () => {
         console.log(`Socket ${socket.id} joined order:${orderId}`)
       })
 
+      socket.on('join_user_room', (userId: string) => {
+        socket.join(`user:${userId}`)
+        console.log(`Socket ${socket.id} joined user:${userId}`)
+      })
+
       socket.on('disconnect', () => {
         console.log('Socket disconnected:', socket.id)
       })

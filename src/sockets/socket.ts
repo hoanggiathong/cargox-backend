@@ -20,3 +20,13 @@ export const emitToOrderRoom = (
 
   io.to(`order:${orderId}`).emit(eventName, payload)
 }
+
+export const emitToUserRoom = (
+  userId: string,
+  eventName: string,
+  payload: unknown,
+) => {
+  if (!io) return
+
+  io.to(`user:${userId}`).emit(eventName, payload)
+}

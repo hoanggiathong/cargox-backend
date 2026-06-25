@@ -5,7 +5,7 @@ import type {
   UpdateOrderStatusBody,
 } from '../schemas/freight-order.schema'
 import { TrackingEvent } from '../models/tracking-event.model'
-import { emitToOrderRoom } from '../sockets/socket'
+import { emitToOrderRoom, emitToUserRoom } from '../sockets/socket'
 
 const generateOrderCode = (): string => {
   const now = new Date()
@@ -91,6 +91,14 @@ async updateStatus(
   emitToOrderRoom(order._id.toString(), 'order_status_updated', {
     order,
     trackingEvent,
+  })
+
+  emitToUserRoom(order.customerId.toString(), 'notification', {
+    type: 'ORDER_STATUS_UPDATED',
+    title: 'Đơn hàng vừa được cập nhật',
+    message: `Đơn ${order.code} chuyển sang trạng thái ${data.status}`,
+    orderId: order._id.toString(),
+    status: data.status,
   })
 
   return order
