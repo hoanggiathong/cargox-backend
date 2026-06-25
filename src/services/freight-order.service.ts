@@ -5,6 +5,7 @@ import type {
   UpdateOrderStatusBody,
 } from '../schemas/freight-order.schema'
 import { TrackingEvent } from '../models/tracking-event.model'
+import { emitToOrderRoom } from '../sockets/socket'
 
 const generateOrderCode = (): string => {
   const now = new Date()
@@ -79,12 +80,17 @@ async updateStatus(
   order.status = data.status
   await order.save()
 
-  await TrackingEvent.create({
+  const trackingEvent = await TrackingEvent.create({
     orderId: order._id,
     status: data.status,
     note: data.note,
     location: data.location,
     createdBy: carrierId,
+  })
+
+  emitToOrderRoom(order._id.toString(), 'order_status_updated', {
+    order,
+    trackingEvent,
   })
 
   return order
